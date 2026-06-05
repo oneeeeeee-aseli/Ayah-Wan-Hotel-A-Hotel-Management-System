@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Login</title>
+  <style>
+* {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #6e7dff, #82a4e7);
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: #fff;
+        display: flex;
+      }
+
+      .form-inner {
+        background: rgba(255, 255, 255, 0.8);
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 380px;
+        text-align: center;
+      }
+
+      h2 {
+        font-size: 28px;
+        color: #333;
+        margin-bottom: 20px;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+
+      h3 {
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 20px;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+
+      .field {
+        margin-bottom: 20px;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 15px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        outline: none;
+        background: #f4f7fc;
+        margin-top: 8px;
+        transition: all 0.3s ease;
+      }
+
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        border-color: #6e7dff;
+        background: #e8f0fe;
+        box-shadow: 0 0 8px rgba(110, 125, 255, 0.3);
+      }
+
+      input[type="submit"] {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #6e7dff, #82a4e7);
+        color: white;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+      }
+
+      input[type="submit"]:hover {
+        background: linear-gradient(135deg, #5c6ed7, #6b8abf);
+        transform: scale(1.05);
+      }
+
+      .back-link {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .back-link a {
+        color: #6e7dff;
+        text-decoration: none;
+      }
+
+      .back-link a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 480px) {
+        .form-inner {
+          padding: 30px;
+          width: 90%;
+        }
+        h2 {
+          font-size: 24px;
+        }
+      }
+
+      .login-page {
+        background-image: linear-gradient(rgba(66, 66, 66, 0.5), rgba(61, 61, 61, 0.5)),
+                  url('img/loginSignubg.jpg');
+        background-size: cover;       /* Ensures the image covers the entire background */
+        background-position: center;  /* Centers the image */
+        background-repeat: no-repeat; /* Prevents repeating */
+        min-height: 100vh;           /* Ensures full viewport height */
+        margin: 0;                    /* Removes default margin */
+        padding: 0;                   /* Removes default padding */
+      }
+    </style>
+</head>
+
+<body class="login-page">
+  <div class="form-inner">
+      <h2>Login</h2>
+      <h3>Note: for staff only</h3>
+      <form action="/staff-login" method="POST">
+          <div class="field">
+              <input type="text" placeholder="Email Address" name="email" required>
+          </div>
+          <div class="field">
+              <input type="password" placeholder="Password" name="password" required>
+          </div>
+          <div class="field btn">
+            <div class="btn-layer"></div>
+            <input type="submit" value="Login">
+        </div>
+    <p class="back-link"><a href="/customer-login">Return to previous page</a></p>
+  </div>
+</body>
+</html>

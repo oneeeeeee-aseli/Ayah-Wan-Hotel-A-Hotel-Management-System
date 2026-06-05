@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayah Wan Homestay - Book a Room</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2a5d67;
+            --secondary-color: #f8b400;
+            --light-color: #f5f5f5;
+            --text-light: rgba(255, 255, 255, 0.9);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(rgba(42, 42, 42, 0.5), rgba(44, 43, 43, 0.5)), 
+                        url('img/mainpage.jpg') no-repeat center center/cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+        }
+        
+        .booking-box {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 2.5rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .booking-box h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .input-box {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-box label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .input-box input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .input-box i {
+            position: absolute;
+            left: 1rem;
+            top: 2.3rem;
+            color: var(--primary-color);
+        }
+        
+        #bookNowBtn {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--secondary-color);
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 1rem;
+        }
+        
+        #bookNowBtn:hover {
+            background-color: #e0a800;
+        }
+        
+        @media (max-width: 768px) {
+            .booking-box {
+                padding: 1.5rem;
+            }
+            
+            .booking-box h2 {
+                font-size: 1.5rem;
+            }
+            
+            .input-box i {
+                top: 2.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero" id="home">
+        <div class="booking-box">
+            <div class="text-content">
+                <h2>BOOK A ROOM ONLINE</h2>
+                <div class="input-box">
+                    <label>Check-in</label>
+                    <input type="date" id="checkin" placeholder="dd/mm/yyyy" required>
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="input-box">
+                    <label>Check-out</label>
+                    <input type="date" id="checkout" placeholder="dd/mm/yyyy" required>
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <button id="bookNowBtn">Book Now</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const today = new Date().toISOString().split('T')[0]; // Format: YYYY-MM-DD
+            const checkinInput = document.getElementById('checkin');
+            const checkoutInput = document.getElementById('checkout');
+
+            checkinInput.setAttribute('min', today);
+            checkoutInput.setAttribute('min', today);
+
+            document.getElementById('bookNowBtn').addEventListener('click', function () {
+                const checkin = checkinInput.value;
+                const checkout = checkoutInput.value;
+
+                if (!checkin || !checkout) {
+                    alert("Please enter both check in and check out dates.");
+                    return;
+                }
+
+                if (new Date(checkin) >= new Date(checkout)) {
+                    alert("check in  date must be after check out date.");
+                    return;
+                }
+
+                window.location.href = `book-room.html?checkin=${encodeURIComponent(checkin)}&checkout=${encodeURIComponent(checkout)}`;
+            });
+        });
+    </script>
+</body>
+</html>

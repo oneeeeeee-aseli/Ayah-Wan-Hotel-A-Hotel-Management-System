@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+ * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #6e7dff, #82a4e7);
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: #fff;
+        display: flex;
+      }
+
+      .form-inner {
+        background: rgba(255, 255, 255, 0.8);
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 380px;
+        text-align: center;
+      }
+
+      h2 {
+        font-size: 28px;
+        color: #333;
+        margin-bottom: 20px;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+
+      h3 {
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 20px;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+
+      .field {
+        margin-bottom: 20px;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 15px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        outline: none;
+        background: #f4f7fc;
+        margin-top: 8px;
+        transition: all 0.3s ease;
+      }
+
+      input[type="text"]:focus,
+      input[type="password"]:focus {
+        border-color: #6e7dff;
+        background: #e8f0fe;
+        box-shadow: 0 0 8px rgba(110, 125, 255, 0.3);
+      }
+
+      input[type="submit"] {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #6e7dff, #82a4e7);
+        color: white;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+      }
+
+      input[type="submit"]:hover {
+        background: linear-gradient(135deg, #5c6ed7, #6b8abf);
+        transform: scale(1.05);
+      }
+
+      .pass-link,
+      .signup-link {
+        font-size: 14px;
+        color: #555;
+        margin-top: 10px;
+      }
+
+      .signup-link {
+        margin-top: 20px;
+      }
+
+      .pass-link a,
+      .signup-link a {
+        color: #6e7dff;
+        text-decoration: none;
+      }
+
+      .pass-link a:hover,
+      .signup-link a:hover {
+        text-decoration: underline;
+      }
+
+      .back-link {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .back-link a {
+        color: #6e7dff;
+        text-decoration: none;
+      }
+
+      .back-link a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 480px) {
+        .form-inner {
+          padding: 30px;
+          width: 90%;
+        }
+        h2 {
+          font-size: 24px;
+        }
+      }
+
+      .login-page {
+        background-image: linear-gradient(rgba(66, 66, 66, 0.5), rgba(61, 61, 61, 0.5)),
+        url('img/loginSignubg.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Reset Modal Styles */
+      #resetModal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background: rgba(0,0,0,0.4);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+      #resetModal .modal-content {
+        background: #fff;
+        color: #333;
+        padding: 30px 20px 20px 20px;
+        border-radius: 10px;
+        max-width: 350px;
+        margin: auto;
+        position: relative;
+        text-align: center;
+      }
+      #resetModal input[type="text"],
+      #resetModal input[type="password"] {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        margin-bottom: 18px;
+        background: #f4f7fc;
+        font-size: 16px;
+      }
+      #resetModal button#resetBtn,
+      #resetModal button#submitNewPassword {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, #6e7dff, #82a4e7);
+        color: white;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 10px;
+      }
+      #resetModal button#resetBtn:hover,
+      #resetModal button#submitNewPassword:hover {
+        background: linear-gradient(135deg, #5c6ed7, #6b8abf);
+        transform: scale(1.03);
+      }
+      #resetMsg {
+        margin-top: 10px;
+        min-height: 20px;
+        color: #388e3c;
+        font-weight: 500;
+      }
+      #resetModal .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: #888;
+      }
+      #codeSection {
+        display: none;
+      }
+    </style>
+</head>
+
+<body class="login-page">
+    <div class="form-inner">
+        <h2>Login</h2>
+        <form action="/customer-login" method="POST" class="login">
+            <div class="field">
+                <input type="text" placeholder="Email Address" name="email" required>
+            </div>
+            <div class="field">
+                <input type="password" placeholder="Password" name="password" required>
+            </div>
+            <div class="field btn">
+              <div class="btn-layer"></div>
+              <input type="submit" value="Login">
+            </div>
+            <div class="pass-link">
+              <a href="#" id="forgotPasswordLink">Forgot password?</a>
+            </div>
+            <div class="signup-link">Don't have an account? <a href="/customer-signup">Signup now</a></div>
+            <div class="signup-link">Login as a staff. <a href="/staff-login">Click here</a></div>
+        </form>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="resetModal">
+      <div class="modal-content">
+        <button class="close-btn" onclick="document.getElementById('resetModal').style.display='none'">&times;</button>
+        <h3>Reset Password</h3>
+        <input type="text" id="resetEmail" placeholder="Enter your email">
+        <button id="resetBtn">Send Reset Code</button>
+        <div id="resetMsg"></div>
+        <div id="codeSection">
+          <input type="text" id="resetCode" placeholder="Enter reset code">
+          <input type="password" id="newPassword" placeholder="Enter new password">
+          <button id="submitNewPassword">Reset Password</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Show reset modal
+      document.getElementById('forgotPasswordLink').onclick = function(e) {
+        e.preventDefault();
+        document.getElementById('resetModal').style.display = 'flex';
+        document.getElementById('resetMsg').textContent = '';
+        document.getElementById('resetEmail').value = '';
+        document.getElementById('codeSection').style.display = 'none';
+      };
+
+      // Handle sending reset code
+      document.getElementById('resetBtn').onclick = async function() {
+        const email = document.getElementById('resetEmail').value.trim();
+        if (!email) {
+          document.getElementById('resetMsg').textContent = 'Please enter your email.';
+          return;
+        }
+        const res = await fetch('/request-password-reset', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ email })
+        });
+        const result = await res.json();
+        document.getElementById('resetMsg').textContent = result.message || (result.status === 'success' ? 'Check your email for reset code.' : 'Failed to send reset code.');
+        if(result.status === 'success') {
+          document.getElementById('codeSection').style.display = 'block';
+        }
+      };
+
+      // Handle password reset with code
+      document.getElementById('submitNewPassword').onclick = async function() {
+        const email = document.getElementById('resetEmail').value.trim();
+        const code = document.getElementById('resetCode').value.trim();
+        const newPassword = document.getElementById('newPassword').value.trim();
+        if (!code || !newPassword) {
+          document.getElementById('resetMsg').textContent = 'Please enter the code and new password.';
+          return;
+        }
+        const res = await fetch('/reset-password-with-code', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ email, code, newPassword })
+        });
+        const result = await res.json();
+        document.getElementById('resetMsg').textContent = result.message;
+        if(result.status === 'success') {
+          alert('Password reset successful!');
+          setTimeout(() => { document.getElementById('resetModal').style.display = 'none'; }, 2000);
+        }
+      };
+
+      document.getElementById('resetModal').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') e.preventDefault();
+});
+    </script>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Staff Dashboard - Manage Rooms</title>
+  <style>
+    :root {
+      --primary: #2C3E50;
+      --accent: #3498DB;
+      --background: #f4f6f9;
+      --white: #fff;
+      --border: #e0e0e0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: var(--background);
+      color: #333;
+    }
+
+    h1 {
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      color: var(--primary);
+      text-align: center;
+      margin: 40px 0 20px 0;
+    }
+
+    form {
+      background: var(--white);
+      padding: 20px;
+      margin: 0 auto 30px auto;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      max-width: 700px;
+    }
+
+    form input,
+    form select,
+    form textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    form button {
+      background-color: var(--accent);
+      color: var(--white);
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    form button:hover {
+      background-color: #2980b9;
+    }
+
+    #cancelEdit {
+      background-color: #e74c3c;
+      margin-left: 10px;
+    }
+
+    #cancelEdit:hover {
+      background-color: #c0392b;
+    }
+
+    table {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      border-collapse: collapse;
+      background-color: var(--white);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    thead {
+      background-color: var(--primary);
+      color: var(--white);
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .room-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+
+    .room-images img {
+      max-height: 60px;
+      max-width: 60px;
+      border-radius: 5px;
+      object-fit: cover;
+      border: 1px solid #eee;
+      background: #fafafa;
+      cursor: pointer;
+    }
+
+    button {
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      margin: 2px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      color: var(--white);
+    }
+
+    button[onclick^="startEdit"] {
+      background-color: #27ae60;
+    }
+
+    button[onclick^="deleteRoom"] {
+      background-color: #e74c3c;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .maintenance-btn {
+      background-color: #1976d2;
+      color: #fff;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .maintenance-btn:hover {
+      background-color: #125ea2;
+    }
+
+    @media (max-width: 768px) {
+      form, table {
+        width: 95%;
+      }
+
+      th, td {
+        font-size: 0.85rem;
+        padding: 8px;
+      }
+      .room-images img {
+        max-width: 40px;
+        max-height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Staff Dashboard: Manage Hotel Rooms</h1>
+
+  <!-- Form -->
+  <form id="roomForm" enctype="multipart/form-data">
+    <input type="hidden" id="roomId" />
+    <input type="text" id="roomNumber" placeholder="Room Number" required />
+    <select id="roomType" required>
+      <option value="">Select Room Type</option>
+      <option value="Single Room">Single Room</option>
+      <option value="Family Room">Family Room</option>
+      <option value="Presidential Room">Presidential Room</option>
+    </select>
+    <input type="number" id="price" placeholder="Price" min="0" step="0.01" required />
+    <textarea id="description" placeholder="Room Description"></textarea>
+    <input type="number" id="floor" placeholder="Floor Number" min="0" required />
+    <input type="file" name="photos" id="photos" multiple accept="image/*">
+    <button type="submit">Save Room</button>
+    <button type="button" id="cancelEdit" style="display:none;">Cancel Edit</button>
+  </form>
+
+  <!-- Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>Room Number</th>
+        <th>Type</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th>Description</th>
+        <th>Floor</th>
+        <th>Photos</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="roomsTableBody">
+      <tr><td colspan="8">Loading rooms...</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="text-align:center;margin-top:40px;">Payment Approvals</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Booking ID</th>
+        <th>Guest Name</th>
+        <th>Room Number</th>
+        <th>Payment Proof</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="paymentsTableBody">
+      <tr><td colspan="6">Loading payments...</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="text-align:center;margin-top:40px;">Sales Records</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Booking ID</th>
+        <th>Guest Name</th>
+        <th>Room</th>
+        <th>Room Type</th>
+        <th>Check-in</th>
+        <th>Check-out</th>
+        <th>Amount (RM)</th>
+      </tr>
+    </thead>
+    <tbody id="salesTableBody">
+      <tr><td colspan="7">Loading sales records...</td></tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="6" style="text-align:right;font-weight:bold;">Total Sales:</td>
+        <td id="totalSales" style="font-weight:bold;">RM0.00</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- Image Modal -->
+  <div id="imgModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.7); align-items:center; justify-content:center;">
+    <span id="closeImgModal" style="position:absolute;top:30px;right:40px;font-size:2.5rem;color:#fff;cursor:pointer;">&times;</span>
+    <img id="modalImg" src="" style="max-width:90vw;max-height:90vh;box-shadow:0 4px 24px rgba(0,0,0,0.5);border-radius:8px;">
+  </div>
+
+  <script>
+    const roomForm = document.getElementById('roomForm');
+    const roomIdInput = document.getElementById('roomId');
+    const roomNumberInput = document.getElementById('roomNumber');
+    const roomTypeInput = document.getElementById('roomType');
+    const priceInput = document.getElementById('price');
+    const descriptionInput = document.getElementById('description');
+    const floorInput = document.getElementById('floor');
+    const photosInput = document.getElementById('photos');
+    const cancelEditBtn = document.getElementById('cancelEdit');
+    const roomsTableBody = document.getElementById('roomsTableBody');
+    const paymentsTableBody = document.getElementById('paymentsTableBody');
+    const salesTableBody = document.getElementById('salesTableBody');
+    const imgModal = document.getElementById('imgModal');
+    const modalImg = document.getElementById('modalImg');
+    const closeImgModal = document.getElementById('closeImgModal');
+
+    let editingRoomId = null;
+
+    async function fetchRooms() {
+      try {
+        const res = await fetch('/api/rooms');
+        const rooms = await res.json();
+        renderRooms(rooms);
+      } catch {
+        roomsTableBody.innerHTML = '<tr><td colspan="8">Failed to load rooms.</td></tr>';
+      }
+    }
+
+    function renderRooms(rooms) {
+      if (rooms.length === 0) {
+        roomsTableBody.innerHTML = '<tr><td colspan="8">No rooms found.</td></tr>';
+        return;
+      }
+      roomsTableBody.innerHTML = '';
+      rooms.forEach(room => {
+        // Parse photos array (if stored as JSON string)
+        let photos = [];
+        if (room.photos) {
+          try {
+            photos = typeof room.photos === 'string' ? JSON.parse(room.photos) : room.photos;
+          } catch {
+            photos = [];
+          }
+        }
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${room.roomNumber}</td>
+          <td>${room.roomType}</td>
+          <td>RM${Number(room.price).toFixed(2)}</td>
+          <td>${room.status}</td>
+          <td>${room.description || ''}</td>
+          <td>${room.floor}</td>
+          <td>
+            <div class="room-images">
+              ${photos.map(photo => `<img src="${photo}" alt="Room Photo" onclick="openImageModal('${photo}')" />`).join('')}
+            </div>
+          </td>
+          <td>
+            <button onclick="startEdit('${room.id}')">Edit</button>
+            <button onclick="deleteRoom('${room.id}')">Delete</button>
+            ${
+              room.status === 'Maintenance'
+                ? `<button style="background:#27ae60;" onclick="setAvailable('${room.id}')">Available</button>`
+                : `<button class="maintenance-btn" onclick="setMaintenance('${room.id}')">Maintenance</button>`
+            }
+          </td>
+        `;
+        roomsTableBody.appendChild(tr);
+      });
+    }
+
+    window.startEdit = async function(id) {
+      const res = await fetch('/api/rooms');
+      const rooms = await res.json();
+      const room = rooms.find(r => String(r.id) === String(id));
+      if (!room) return alert('Room not found');
+
+      editingRoomId = id;
+      roomIdInput.value = id;
+      roomNumberInput.value = room.roomNumber;
+      roomTypeInput.value = room.roomType;
+      priceInput.value = room.price;
+      descriptionInput.value = room.description || '';
+      floorInput.value = room.floor;
+      photosInput.value = '';
+      cancelEditBtn.style.display = 'inline';
+    };
+
+    cancelEditBtn.onclick = () => {
+      editingRoomId = null;
+      roomForm.reset();
+      roomIdInput.value = '';
+      cancelEditBtn.style.display = 'none';
+    };
+
+    roomForm.onsubmit = async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append('roomNumber', roomNumberInput.value);
+      formData.append('roomType', roomTypeInput.value);
+      formData.append('price', priceInput.value);
+      formData.append('description', descriptionInput.value);
+      formData.append('floor', floorInput.value);
+
+      // Only append photos if new files are selected
+      if (photosInput.files.length > 0) {
+        for (let i = 0; i < photosInput.files.length; i++) {
+          formData.append('photos', photosInput.files[i]);
+        }
+      }
+
+      try {
+        let res;
+        if (editingRoomId) {
+          res = await fetch(`/api/rooms/${editingRoomId}`, { method: 'PUT', body: formData });
+        } else {
+          res = await fetch('/api/rooms', { method: 'POST', body: formData });
+        }
+        const data = await res.json();
+        if (!data.success && !data.status) return alert(data.message || 'Failed to save room.');
+        roomForm.reset();
+        editingRoomId = null;
+        roomIdInput.value = '';
+        cancelEditBtn.style.display = 'none';
+        fetchRooms();
+      } catch {
+        alert('Error saving room.');
+      }
+    };
+
+    window.deleteRoom = async function(id) {
+      if (!confirm('Are you sure you want to delete this room?')) return;
+      try {
+        const res = await fetch(`/api/rooms/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success && !data.status) return alert(data.message || 'Failed to delete room.');
+        fetchRooms();
+      } catch {
+        alert('Error deleting room.');
+      }
+    };
+
+    async function fetchPayments() {
+      try {
+        const res = await fetch('/api/bookings-with-payments');
+        const payments = await res.json();
+        renderPayments(payments);
+      } catch {
+        document.getElementById('paymentsTableBody').innerHTML = '<tr><td colspan="6">Failed to load payments.</td></tr>';
+      }
+    }
+
+    function renderPayments(payments) {
+      const tbody = document.getElementById('paymentsTableBody');
+      if (!payments.length) {
+        tbody.innerHTML = '<tr><td colspan="6">No payment records found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      payments.forEach(payment => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${payment.id}</td>
+            <td>${payment.guest_name || '-'}</td>
+            <td>${payment.roomNumber || '-'}</td>
+            <td>
+              ${payment.payment_proof ? `<img src="${payment.payment_proof}" style="max-width:60px;max-height:60px;border-radius:4px;cursor:pointer;" onclick="showImgModal('${payment.payment_proof}')">
+                 <br>
+                 <a href="${payment.payment_proof}" download="payment-proof-${payment.id}.jpg" style="font-size:0.9em; color:#1976d2; text-decoration:underline;">Download Image</a>` : '-'}
+            </td>
+            <td>
+              <span style="font-weight:bold; color:${payment.payment_status === 'Paid' ? 'green' : payment.payment_status === 'Rejected' ? 'red' : '#888'};">
+                ${payment.payment_status}
+              </span>
+            </td>
+            <td>
+              ${payment.payment_status === 'Pending' ? `
+                <button onclick="approvePayment(${payment.id})" style="background:#27ae60;">Approve</button>
+                <button onclick="rejectPayment(${payment.id})" style="background:#e74c3c;">Reject</button>
+              ` : '-'}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    async function approvePayment(bookingId) {
+      if (!confirm('Mark this payment as PAID?')) return;
+      const res = await fetch('/api/mark-paid', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ bookingId })
+      });
+      const data = await res.json();
+      if (data.success) fetchPayments();
+      else alert(data.message || 'Failed to approve payment.');
+    }
+
+    async function rejectPayment(bookingId) {
+      if (!confirm('Reject and delete this payment?')) return;
+      const res = await fetch('/api/mark-rejected', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ bookingId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        // Remove the row with this bookingId
+        const rows = document.querySelectorAll('#paymentsTableBody tr');
+        let found = false;
+        rows.forEach(row => {
+          if (row.children[0] && row.children[0].textContent == bookingId) {
+            row.remove();
+            found = true;
+          }
+        });
+        // If table is empty, show "No payment records found."
+        if (!document.querySelector('#paymentsTableBody tr')) {
+          paymentsTableBody.innerHTML = '<tr><td colspan="6">No payment records found.</td></tr>';
+        }
+      } else {
+        alert(data.message || 'Failed to reject payment.');
+      }
+    }
+
+    window.setMaintenance = async function(id) {
+      if (!confirm('Set this room to Maintenance?')) return;
+      try {
+        const res = await fetch(`/api/rooms/${id}/maintenance`, { method: 'PUT' });
+        const data = await res.json();
+        if (!data.success && !data.status) return alert(data.message || 'Failed to set maintenance.');
+        fetchRooms();
+      } catch {
+        alert('Error setting maintenance.');
+      }
+    };
+
+    window.setAvailable = async function(id) {
+      if (!confirm('Set this room to Available?')) return;
+      try {
+        const res = await fetch(`/api/rooms/${id}/available`, { method: 'PUT' });
+        const data = await res.json();
+        if (!data.success) return alert(data.message || 'Failed to set available.');
+        fetchRooms();
+      } catch {
+        alert('Error setting available.');
+      }
+    };
+
+    function getParam(param) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(param);
+    }
+
+    // Optional: WebSocket for live updates
+    try {
+      const ws = new WebSocket(`ws://${location.host}`);
+      ws.onmessage = (event) => {
+        const message = JSON.parse(event.data);
+        if (['add', 'update', 'delete'].includes(message.action)) {
+          fetchRooms();
+          fetchPayments();
+        }
+      };
+    } catch {}
+
+    fetchRooms();
+    fetchPayments();
+
+    // Image Modal
+    window.openImageModal = function(src) {
+      modalImg.src = src;
+      imgModal.style.display = 'flex';
+    };
+
+    closeImgModal.onclick = () => {
+      imgModal.style.display = 'none';
+      modalImg.src = '';
+    };
+
+    // Close modal on clicking outside of the image
+    window.onclick = function(event) {
+      if (event.target === imgModal) {
+        imgModal.style.display = "none";
+        modalImg.src = "";
+      }
+    };
+
+    function showImgModal(src) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('imgModal').style.display = 'flex';
+    }
+    document.getElementById('closeImgModal').onclick = function() {
+      document.getElementById('imgModal').style.display = 'none';
+    };
+    document.getElementById('imgModal').onclick = function(e) {
+      if (e.target === this) this.style.display = 'none';
+    };
+
+    async function fetchSalesRecords() {
+      try {
+        const res = await fetch('/api/sales-records');
+        const sales = await res.json();
+        renderSalesRecords(sales);
+      } catch {
+        document.getElementById('salesTableBody').innerHTML = '<tr><td colspan="7">Failed to load sales records.</td></tr>';
+      }
+    }
+
+    function renderSalesRecords(sales) {
+      const tbody = document.getElementById('salesTableBody');
+      const totalSalesCell = document.getElementById('totalSales');
+      if (!sales.length) {
+        tbody.innerHTML = '<tr><td colspan="7">No sales records found.</td></tr>';
+        totalSalesCell.textContent = 'RM0.00';
+        return;
+      }
+      let total = 0;
+      tbody.innerHTML = '';
+      sales.forEach(sale => {
+        total += Number(sale.room_rate);
+        tbody.innerHTML += `
+          <tr>
+            <td>${sale.id}</td>
+            <td>${sale.name}</td>
+            <td>${sale.room_id}</td>
+            <td>${sale.room_type}</td>
+            <td>${sale.checkin}</td>
+            <td>${sale.checkout}</td>
+            <td>RM${Number(sale.room_rate).toFixed(2)}</td>
+          </tr>
+        `;
+      });
+      totalSalesCell.textContent = 'RM' + total.toFixed(2);
+    }
+
+    // Call this after your other fetches
+    fetchSalesRecords();
+  </script>
+</body>
+</html>

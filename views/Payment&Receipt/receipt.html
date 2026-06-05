@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Booking Receipt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .receipt-container {
+      background: #fff;
+      padding: 2rem 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    .receipt-container h1 {
+      color: #000000;
+      margin-bottom: 1rem;
+    }
+    .receipt-table {
+      width: 100%;
+      margin: 1.5rem 0;
+      border-collapse: collapse;
+    }
+    .receipt-table td {
+      padding: 6px 0;
+      text-align: left;
+    }
+    .receipt-table td.label {
+      font-weight: bold;
+      width: 40%;
+    }
+    .thank-you {
+      color: #388e3c;
+      font-weight: bold;
+      margin-top: 1.5rem;
+    }
+    .btn-home {
+      margin-top: 1.5rem;
+      background: #f8b400;
+      color: #fff;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-home:hover {
+      background: #388e3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-container">
+    <h1>Booking Receipt</h1>
+    <table class="receipt-table">
+      <tr>
+        <td class="label">Booking ID:</td>
+        <td id="receiptBookingId"></td>
+      </tr>
+      <tr>
+        <td class="label">Room ID:</td>
+        <td id="receiptRoomId"></td>
+      </tr>
+      <tr>
+        <td class="label">Name:</td>
+        <td id="receiptName"></td>
+      </tr>
+      <tr>
+        <td class="label">Room Type:</td>
+        <td id="receiptRoom"></td>
+      </tr>
+      <tr>
+        <td class="label">Guests:</td>
+        <td id="receiptGuests"></td>
+      </tr>
+      <tr>
+        <td class="label">Check-in:</td>
+        <td id="receiptCheckin"></td>
+      </tr>
+      <tr>
+        <td class="label">Check-out:</td>
+        <td id="receiptCheckout"></td>
+      </tr>
+      <tr>
+        <td class="label">Total Price:</td>
+        <td>RM <span id="receiptTotal"></span></td>
+      </tr>
+      <tr>
+        <td class="label">Booking Date:</td>
+        <td id="receiptDate"></td>
+      </tr>
+    </table>
+        <div class="thank-you">Thank you for booking with us!</div>
+    <a href="/Homepage.html" class="btn-home">Back to Home</a>
+    <button id="downloadBtn" class="btn-home">Download Receipt</button>
+  </div>
+  <script>
+    // Get booking info from query string
+    const params = new URLSearchParams(window.location.search);
+    document.getElementById('receiptBookingId').textContent = params.get('bookingId') || '-';
+    document.getElementById('receiptRoomId').textContent = params.get('roomId') || '-';
+    document.getElementById('receiptName').textContent = params.get('name') || '-';
+    document.getElementById('receiptRoom').textContent = params.get('room') || '-';
+    document.getElementById('receiptGuests').textContent = params.get('guests') || '-';
+    document.getElementById('receiptCheckin').textContent = params.get('checkin') || '-';
+    document.getElementById('receiptCheckout').textContent = params.get('checkout') || '-';
+    document.getElementById('receiptTotal').textContent = params.get('total') ? Number(params.get('total')).toFixed(2) : '0.00';
+    document.getElementById('receiptDate').textContent = params.get('date') || (new Date()).toLocaleDateString();
+
+    // Download as PDF
+    document.getElementById('downloadBtn').onclick = function() {
+      const element = document.querySelector('.receipt-container');
+      html2pdf().from(element).save('booking-receipt.pdf');
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</body>
+</html>

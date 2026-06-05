@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .payment-container {
+      background: #fff;
+      padding: 2rem 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    .payment-container h1 {
+      color: #000000;
+      margin-bottom: 1rem;
+    }
+    .payment-container p {
+      color: #444;
+      margin-bottom: 2rem;
+    }
+    .complete-btn {
+      background: #f8b400;
+      color: #fff;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .complete-btn:hover {
+      background: #388e3c;
+    }
+    .success-message {
+      color: #388e3c;
+      font-weight: bold;
+      margin-top: 1.5rem;
+      display: none;
+    }
+    .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.3s;
+            font-size: 1.1rem;
+        }
+        .nav-link:hover { color: var(--secondary-color); }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+    <a href="Homepage.html" class="navbar-brand">Ayah Wan Homestay</a>
+    <div class="nav-links">
+        <a href="Homepage.html" class="nav-link">Home</a>
+    </div>
+</nav>
+
+  <div class="payment-container">
+    <h1>Payment</h1>
+    <p>Your booking was successful! <br><br>
+    Total Price : RM<strong><span id="totalPrice"></span></strong><br><br>
+
+<!-- QR Code Section -->
+<div style="margin: 20px 0; text-align: center;">
+  <label><b>Scan this QR to pay:</b></label><br>
+  <img src="/img/qr.jpg" alt="QR Code" style="max-width:200px; margin-top:8px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+</div>
+
+<!-- Upload Proof Section -->
+<div style="margin: 20px 0;">
+  <label for="paymentProof"><b>Upload Payment Proof:</b></label>
+  <input type="file" id="paymentProof" accept="image/png, image/jpeg" required>
+</div>
+
+    <button class="complete-btn" onclick="completeBooking()">Submit</button>
+    <div class="success-message" id="successMsg">Please wait for your approval booking. We will send an email.</div>
+  </div>
+<script>
+  // Define rates for each room type
+  const roomRates = {
+    'Single Room': 120,
+    'Family Room': 180,
+    'Presidential Room': 500
+  };
+
+  // Helper to get query parameter
+  function getParam(name) {
+    const params = new URLSearchParams(window.location.search);
+    return params.get(name);
+  }
+
+  // Calculate nights
+  function calculateNights(checkin, checkout) {
+    const inDate = new Date(checkin);
+    const outDate = new Date(checkout);
+    const diffTime = outDate - inDate;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays > 0 ? diffDays : 1;
+  }
+
+  // Get booking info from query string
+// Get booking info from query string
+const checkin = getParam('checkin');
+const checkout = getParam('checkout');
+const roomId = getParam('roomId') || '';
+const name = getParam('name') || '';
+const room = getParam('room') || '';
+const guests = getParam('guests') || '';
+
+  // Get rate from room type
+  const rate = roomRates[room] || 0;
+
+  // Calculate nights and total
+  const nights = (checkin && checkout) ? calculateNights(checkin, checkout) : 1;
+  const total = rate * nights;
+
+  // Display total price
+  document.getElementById('totalPrice').textContent = total.toFixed(2);
+
+  async function completeBooking() {
+  const fileInput = document.getElementById('paymentProof');
+  if (!fileInput.files || fileInput.files.length === 0) {
+    alert('Please upload your payment proof.');
+    return;
+  }
+
+  const bookingId = getParam('bookingId');
+  if (!bookingId) {
+    alert('Missing booking ID. Please return to the booking page and try again.');
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('bookingId', bookingId);
+  formData.append('paymentProof', fileInput.files[0]);
+
+  document.querySelector('.complete-btn').disabled = true;
+
+  const res = await fetch('/api/submit-payment', {
+    method: 'POST',
+    body: formData
+  });
+  const result = await res.json();
+
+  if (result.success) {
+    const receiptUrl = `/Payment&Receipt/receipt.html?bookingId=${encodeURIComponent(bookingId)}&roomId=${encodeURIComponent(getParam('roomId') || '')}&name=${encodeURIComponent(getParam('name') || '')}&room=${encodeURIComponent(getParam('room') || '')}&guests=${encodeURIComponent(getParam('guests') || '')}&checkin=${encodeURIComponent(getParam('checkin') || '')}&checkout=${encodeURIComponent(getParam('checkout') || '')}&total=${encodeURIComponent(getParam('total') || total)}&date=${encodeURIComponent(getParam('date') || new Date().toISOString().slice(0,10))}`;
+    window.location.href = receiptUrl;
+  } else {
+    alert(result.message || 'Payment submission failed.');
+    document.querySelector('.complete-btn').disabled = false;
+  }
+}
+</script>
+</body>
+</html>

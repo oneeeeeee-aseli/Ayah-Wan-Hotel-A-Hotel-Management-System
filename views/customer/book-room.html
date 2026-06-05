@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Rooms - Ayah Wan Homestay</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2a5d67;
+            --secondary-color: #f8b400;
+            --accent-color: #64a19d;
+            --light-color: #f5f5f5;
+            --dark-color: #333;
+            --text-light: rgba(255, 255, 255, 0.9);
+            --text-dark: #333;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-top: 80px;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.3s;
+            font-size: 1.1rem;
+        }
+        .nav-link:hover { color: var(--secondary-color); }
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* Always 3 columns */
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            justify-items: stretch;
+            align-items: stretch;
+        }
+        .room-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            flex: 1 1 300px;
+            display: flex;
+            flex-direction: column;
+            min-width: 300px;
+            max-width: 1fr;
+            height: 400px;      /* <--- Set a fixed height */
+            box-sizing: border-box;
+        }
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .room-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .room-details {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 20px;
+        }
+        .room-title {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+            font-family: 'Playfair Display', serif;
+        }
+        .room-description { margin: 0 0 15px 0; color: #666; }
+        .book-now {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            width: 100%;
+            font-weight: 600;
+            margin-top: 10px; /* Push button to bottom */
+        }
+        .book-now:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 10px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover { color: black; }
+        .booking-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .booking-form input, 
+        .booking-form select, 
+        .booking-form textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        .submit-booking {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .submit-booking:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            background-color: var(--light-color);
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin: 0;
+            color: var(--primary-color);
+        }
+        .subtitle { color: var(--dark-color); font-size: 1.1rem; }
+
+        .room-slideshow {
+          position: relative;
+          width: 100%;
+          max-width: 320px;
+          margin: 0 auto 12px auto;
+          overflow: hidden;
+          border-radius: 12px;
+          background: #f8f8fa;
+          box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 180px;
+          margin-top: 20px;
+        }
+        .room-slideshow img.room-image {
+          width: 100%;
+          height: 200px;
+          object-fit: cover;
+          border-radius: 12px;
+          transition: transform 0.3s cubic-bezier(.4,2,.6,1), box-shadow 0.3s;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        .room-slideshow img.room-image:hover {
+          transform: scale(1.04);
+          box-shadow: 0 4px 16px rgba(52,152,219,0.13);
+        }
+        .prev-btn, .next-btn {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 35px;
+          height: 35px;
+          background: rgba(30, 30, 30, 0.7);
+          color: #fff;
+          border: none;
+          font-size: 1rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 6px;
+          cursor: pointer;
+          z-index: 2;
+          user-select: none;
+          transition: background 0.2s, box-shadow 0.2s;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+          opacity: 0.92;
+        }
+        .prev-btn:hover, .next-btn:hover {
+          background: rgba(30, 30, 30, 0.95);
+          opacity: 1;
+        }
+        .prev-btn { left: 0px; }
+        .next-btn { right: 0px; }
+
+        .slide-counter {
+          position: absolute;
+          left: 0px;
+          bottom: 0px;
+          background: rgba(30,30,30,0.8);
+          color: #fff;
+          font-weight: bold;
+          font-size: 1.0rem;
+          padding: 2px 8px;
+          z-index: 3;
+          letter-spacing: 1px;
+        }
+
+        .room-card-link {
+          display: inline-block;
+          color: #00509e;
+          font-weight: 600;
+          text-decoration: underline;
+          margin-bottom: 1rem;
+          margin-top: 0.5rem;
+          cursor: pointer;
+          transition: color 0.2s;
+        }
+
+        .room-card-link:hover,
+        .room-card-link:focus {
+          color: #ff9800;
+          text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; padding: 1rem; }
+            .navbar-brand { margin-bottom: 1rem; }
+            .nav-links { gap: 1rem; }
+            .nav-link { font-size: 1rem; }
+            .room-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <a href="Homepage.html" class="navbar-brand">Ayah Wan Homestay</a>
+    <div class="nav-links">
+        <a href="Homepage.html" class="nav-link">Home</a>
+    </div>
+</nav>
+
+<div class="header">
+    <h1 class="logo">Available Rooms</h1>
+    <p class="subtitle">Experience luxury and comfort in our exquisite rooms</p>
+</div>
+
+<!-- Dynamic Room List from Backend -->
+<div id="dynamicRoomList" class="room-grid">Loading rooms...</div>
+
+<!-- Booking Modal -->
+<div id="bookingModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle">Book Your Room</h2>
+        <div id="roomPrice" style="font-size: 1.2rem; margin-bottom: 15px;"></div>
+        <form class="booking-form" onsubmit="submitBooking(event)">
+            <input type="hidden" id="roomType">
+            <input type="hidden" id="roomRate">
+            <input type="hidden" id="roomId">
+            <input type="text" id="name" placeholder="Full Name" required>
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="tel" id="phone" placeholder="Phone Number" required>
+            <select id="guests" required>
+                <option value="" disabled selected>Number of Guests</option>
+                <option value="1">1 Guest</option>
+                <option value="2">2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="5">5 Guests</option>
+                <option value="6">6 Guests</option>
+            </select>
+            <textarea id="specialRequests" placeholder="Special Requests" rows="3"></textarea>
+            <button type="submit" class="submit-booking">Complete Booking</button>
+        </form>
+    </div>
+</div>
+<!-- Confirmation Modal -->
+<div id="confirmationModal" class="modal">
+  <div class="modal-content">
+    <h2>Confirm Your Booking</h2>
+    <div id="confirmationDetails"></div>
+    <div style="margin-top: 20px;">
+      <button id="confirmBtn" class="submit-booking">Confirm</button>
+      <button id="cancelBtn" class="submit-booking" style="background:#ccc;color:#222;">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- Room Details Modal -->
+<div id="roomDetailsModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:10px; max-width:500px; width:90%; padding:32px; position:relative;">
+    <span onclick="closeRoomDetails()" style="position:absolute;top:16px;right:24px;font-size:2rem;cursor:pointer;">&times;</span>
+    <div id="roomDetailsContent"></div>
+  </div>
+</div>
+
+<script>
+    // Navigation scroll effect
+    window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        if (window.scrollY > 50) {
+            navbar.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.1)';
+        } else {
+            navbar.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.1)';
+        }
+    });
+
+    // Modal functions
+    function openModal(roomType, roomRate, roomId) {
+        document.getElementById('bookingModal').style.display = 'block';
+        document.getElementById('roomType').value = roomType;
+        document.getElementById('roomRate').value = roomRate;
+        document.getElementById('modalTitle').textContent = `Book ${roomType}`;
+        document.getElementById('roomPrice').textContent = `Rate: RM${roomRate}/night`;
+        document.getElementById('roomId').value = roomId;
+
+        const guestsSelect = document.getElementById('guests');
+        guestsSelect.disabled = false;
+
+        if (roomType.includes("Single")) {
+            guestsSelect.value = "1";
+            guestsSelect.disabled = true;
+        } else if (roomType.includes("Presidential") || roomType.includes("Royal")) {
+            guestsSelect.value = "2";
+            guestsSelect.disabled = true;
+        } else if (roomType.includes("Family")) {
+            guestsSelect.value = "4";
+            guestsSelect.disabled = true;
+        } else {
+            guestsSelect.value = "";
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('bookingModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('bookingModal');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const roomDetailsModal = document.getElementById('roomDetailsModal');
+        if (event.target == modal) {
+            closeModal();
+        }
+        if (event.target == confirmationModal) {
+            confirmationModal.style.display = 'none';
+        }
+        if (event.target == roomDetailsModal) {
+            roomDetailsModal.style.display = 'none';
+        }
+    }
+
+    function submitBooking(event) {
+        event.preventDefault();
+
+        const roomId = document.getElementById('roomId').value;
+        const roomType = document.getElementById('roomType').value;
+        const roomRate = parseFloat(document.getElementById('roomRate').value);
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const guests = parseInt(document.getElementById('guests').value);
+        const specialRequests = document.getElementById('specialRequests').value;
+
+        // Get check-in and check-out from URL
+        const params = new URLSearchParams(window.location.search);
+        const checkin = params.get('checkin');
+        const checkout = params.get('checkout');
+
+        // Prepare booking data
+        const bookingData = {
+            roomId,
+            roomType,
+            roomRate,
+            name,
+            email,
+            phone,
+            guests,
+            specialRequests,
+            checkin,
+            checkout
+        };
+
+        // Send booking to backend
+        fetch('/submit-booking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bookingData)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.status === 'success') {
+                // Show confirmation modal
+                const confirmationModal = document.getElementById('confirmationModal');
+                const confirmationDetails = document.getElementById('confirmationDetails');
+                confirmationDetails.innerHTML = `
+                    <p><strong>Name:</strong> ${name}</p>
+                    <p><strong>Email:</strong> ${email}</p>
+                    <p><strong>Phone:</strong> ${phone}</p>
+                    <p><strong>Room Type:</strong> ${roomType}</p>
+                    <p><strong>Room Number:</strong> ${roomId}</p>
+                    <p><strong>Guests:</strong> ${guests}</p>
+                    <p><strong>Check-in:</strong> ${checkin}</p>
+                    <p><strong>Check-out:</strong> ${checkout}</p>
+                    <p><strong>Special Requests:</strong> ${specialRequests || '-'}</p>
+                `;
+                confirmationModal.style.display = 'block';
+
+                const nights = checkin && checkout ? Math.max(1, Math.ceil((new Date(checkout) - new Date(checkin)) / (1000 * 60 * 60 * 24))) : 1;
+                const totalPrice = (roomRate * nights).toFixed(2);
+
+                document.getElementById('confirmBtn').onclick = function() {
+                    confirmationModal.style.display = 'none';
+                    window.location.href = `/Payment&Receipt/payment.html?bookingId=${result.bookingId}&roomId=${encodeURIComponent(roomId)}&name=${encodeURIComponent(name)}&room=${encodeURIComponent(roomType)}&guests=${encodeURIComponent(guests)}&checkin=${encodeURIComponent(checkin)}&checkout=${encodeURIComponent(checkout)}&total=${encodeURIComponent(totalPrice)}&date=${encodeURIComponent(new Date().toISOString().slice(0,10))}`;
+                };
+                document.getElementById('cancelBtn').onclick = function() {
+                    confirmationModal.style.display = 'none';
+                    document.getElementById('bookingModal').style.display = 'block';
+                };
+            } else {
+                alert('Booking failed: ' + (result.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            alert('Error connecting to server. Please try again.');
+            console.error(error);
+        });
+    }
+
+    // Dynamic Room List Logic
+    let rooms = [];
+    let userLoggedIn = false;
+    let currentCheckin = null;
+    let currentCheckout = null;
+    const dynamicRoomList = document.getElementById('dynamicRoomList');
+    const slideIndexes = {};
+
+    async function getSessionStatus() {
+        try {
+            const res = await fetch('/api/session', {
+                credentials: 'same-origin'
+            });
+            const data = await res.json();
+            return data.loggedIn === true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    async function fetchDynamicRooms() {
+        userLoggedIn = await getSessionStatus();
+
+        const params = new URLSearchParams(window.location.search);
+        currentCheckin = params.get('checkin');
+        currentCheckout = params.get('checkout');
+
+        const endpoint = currentCheckin && currentCheckout
+            ? `/api/available-rooms?checkin=${encodeURIComponent(currentCheckin)}&checkout=${encodeURIComponent(currentCheckout)}`
+            : '/api/rooms';
+
+        try {
+            const res = await fetch(endpoint);
+            rooms = await res.json();
+            renderDynamicRooms(rooms);
+        } catch (err) {
+            dynamicRoomList.innerHTML = '<div>Failed to load rooms.</div>';
+        }
+    }
+
+    function renderDynamicRooms(rooms) {
+        const availableRooms = rooms.filter(room => room.status === "Available");
+        if (availableRooms.length === 0) {
+            dynamicRoomList.innerHTML = '<div>No rooms available.</div>';
+            return;
+        }
+
+        if (!currentCheckin || !currentCheckout) {
+            const notice = document.createElement('div');
+            notice.style.marginBottom = '1rem';
+            notice.style.padding = '1rem';
+            notice.style.background = '#fff4e5';
+            notice.style.border = '1px solid #ffcc80';
+            notice.style.color = '#7a4a00';
+            notice.style.borderRadius = '10px';
+            notice.textContent = 'Showing all available rooms. To book, please choose check-in and check-out dates from the booking page.';
+            dynamicRoomList.innerHTML = '';
+            dynamicRoomList.appendChild(notice);
+        } else {
+            dynamicRoomList.innerHTML = '';
+        }
+
+        availableRooms.forEach(room => {
+            let photos = [];
+            try {
+                photos = typeof room.photos === 'string' ? JSON.parse(room.photos) : (room.photos || []);
+            } catch { photos = []; }
+            const roomId = room.id || room.roomNumber;
+            slideIndexes[roomId] = 0;
+
+            const roomData = encodeURIComponent(JSON.stringify(room));
+            const bookingAction = userLoggedIn
+                ? (currentCheckin && currentCheckout
+                    ? `<button class="book-now" onclick="openModal('${room.roomType}', ${room.price}, '${room.roomNumber}')">Book Now</button>`
+                    : `<a href="/booking.html" class="room-card-link" style="display:inline-block; margin-top:12px;">Choose dates to book</a>`)
+                : `<a href="/customer-login" class="room-card-link" style="display:inline-block; margin-top:12px;">Login to book</a>`;
+
+            const card = document.createElement('div');
+            card.className = 'room-card';
+            card.innerHTML = `
+              <div class="room-slideshow" id="slideshow-${roomId}">
+                <img src="${photos[0] || '/default.jpg'}" class="room-image" />
+                ${photos.length > 1 ? `
+                  <button class="prev-btn" onclick="prevSlide('${roomId}')">&#10094;</button>
+                  <button class="next-btn" onclick="nextSlide('${roomId}')">&#10095;</button>
+                ` : ''}
+                <span class="slide-counter" id="counter-${roomId}">1 / ${photos.length}</span>
+              </div>
+              <div class="room-details">
+                <h2 class="room-title">${room.roomType}</h2>
+                <a href="#" class="room-card-link" onclick='showRoomDetails(decodeURIComponent("${roomData}"));return false;'>View room details</a>
+                ${bookingAction}
+              </div>
+            `;
+            dynamicRoomList.appendChild(card);
+        });
+    }
+
+    // Slideshow logic
+    function showSlide(roomId, photos, n) {
+        if (!photos.length) return;
+        if (n >= photos.length) slideIndexes[roomId] = 0;
+        else if (n < 0) slideIndexes[roomId] = photos.length - 1;
+        else slideIndexes[roomId] = n;
+
+        const slideshow = document.getElementById(`slideshow-${roomId}`);
+        if (slideshow) {
+            slideshow.querySelector('img').src = photos[slideIndexes[roomId]];
+            const counter = slideshow.querySelector('.slide-counter');
+            if (counter) counter.textContent = `${slideIndexes[roomId] + 1} / ${photos.length}`;
+        }
+    }
+
+    window.prevSlide = function(roomId) {
+        const room = rooms.find(r => String(r.id || r.roomNumber) === String(roomId));
+        let photos = [];
+        try { photos = typeof room.photos === 'string' ? JSON.parse(room.photos) : room.photos; } catch {}
+        showSlide(roomId, photos, (slideIndexes[roomId] || 0) - 1);
+    };
+
+    window.nextSlide = function(roomId) {
+        const room = rooms.find(r => String(r.id || r.roomNumber) === String(roomId));
+        let photos = [];
+        try { photos = typeof room.photos === 'string' ? JSON.parse(room.photos) : room.photos; } catch {}
+        showSlide(roomId, photos, (slideIndexes[roomId] || 0) + 1);
+    };
+
+    // Room Details Modal logic
+    function showRoomDetails(roomStr) {
+        let room;
+        try {
+            room = typeof roomStr === 'string' ? JSON.parse(roomStr) : roomStr;
+        } catch {
+            alert('Failed to load room details.');
+            return;
+        }
+        let photos = [];
+        try {
+            photos = typeof room.photos === 'string' ? JSON.parse(room.photos) : (room.photos || []);
+        } catch { photos = []; }
+        const content = `
+            <h2>${room.roomType}</h2>
+            <img src="${photos[0] || '/default.jpg'}" alt="Room Photo" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-bottom:16px;">
+            <p><strong>Room Number:</strong> ${room.roomNumber}</p>
+            <p><strong>Price:</strong> RM${room.price}/night</p>
+            <p><strong>Status:</strong> ${room.status}</p>
+            <p><strong>Floor:</strong> ${room.floor}</p>
+            <p><strong>Description:</strong> ${room.description || '-'}</p>
+            <button class="book-now" style="margin-top:20px;width:100%;" onclick="openModal('${room.roomType}', ${room.price}, '${room.roomNumber}'); closeRoomDetails();">Book Now</button>
+        `;
+        document.getElementById('roomDetailsContent').innerHTML = content;
+        document.getElementById('roomDetailsModal').style.display = 'flex';
+    }
+
+    function closeRoomDetails() {
+        document.getElementById('roomDetailsModal').style.display = 'none';
+    }
+
+    // Initial fetch
+    fetchDynamicRooms();
+</script>
+</body>
+</html>
